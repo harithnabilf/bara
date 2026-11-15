@@ -5,206 +5,243 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BARA - Burning Activity Record Almanac</title>
 <meta name="description" content="One consistent fire-hotspot record for ASEAN from 2000 to today, harmonized across NASA's MODIS and VIIRS sensors, shown as a burning activity calendar.">
+<meta name="theme-color" content="#ffffff">
 <!-- Built for the NASA Space Apps Challenge 2026 by team Synkrix. Code, text and charts were generated with an AI assistant (Claude), directed by the team. Data: NASA FIRMS. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b1206'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f08a3c'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='%23ff7a1a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/leaflet-draw/leaflet.draw.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <div class="logo" aria-hidden="true"><span></span></div>
-    <div>
-      <h1>BARA <small>Burning Activity Record Almanac</small></h1>
-      <p class="tag">One fire record across MODIS and VIIRS, 2000 to today. <em>Bara</em> is Malay for ember.</p>
-    </div>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="wordmark" href="#top" aria-label="BARA, back to top"><i aria-hidden="true"></i>BARA</a>
+    <nav aria-label="Sections">
+      <a href="#explore">Explore</a>
+      <a href="#calendar">Calendar</a>
+      <a href="#rhythm">Season</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#method">Method</a>
+      <a class="ext" href="https://github.com/harithnabilf/bara" target="_blank" rel="noopener">Code</a>
+    </nav>
   </div>
-  <nav class="toplinks">
-    <a href="#calendar">Calendar</a>
-    <a href="#evidence">Evidence</a>
-    <a href="#method">Method</a>
-    <a href="https://github.com/harithnabilf/bara" target="_blank" rel="noopener">Code</a>
-  </nav>
 </header>
 
 <div id="loading" class="loading" role="status">
   <div class="loadbox">
-    <strong>Loading 26 years of NASA FIRMS hotspots</strong>
+    <div class="wordmark big"><i aria-hidden="true"></i>BARA</div>
     <div class="bar"><i id="loadbar"></i></div>
-    <span id="loadtxt">Starting</span>
+    <span id="loadtxt">Loading NASA FIRMS hotspots</span>
   </div>
 </div>
 
 <main id="app" hidden>
 
-<section class="lede" id="lede"></section>
+<section class="hero" id="top">
+  <p class="eyebrow">Burning Activity Record Almanac</p>
+  <h1>One fire record.<br>From 2000 to today.</h1>
+  <p class="lead">MODIS and VIIRS count the same fires differently. BARA puts both on a single scale across ASEAN, checks itself against years it never saw, and shows when burning is unusual.</p>
+  <p class="cta">
+    <a class="btn primary" href="#explore">Explore a place</a>
+    <a class="textlink" href="#evidence">See the evidence</a>
+  </p>
+  <dl class="herostats" id="herostats"></dl>
+</section>
 
-<section class="grid2 first">
-  <div class="card mapcard">
-    <div class="cardhead">
-      <h2>1. Choose an area</h2>
-      <span class="hint" id="mapcap"></span>
-    </div>
-    <div class="aoi-controls">
-      <label>Country
+<section class="band tint" id="explore">
+  <div class="wrap">
+    <header class="sechead reveal">
+      <h2>Choose a place.</h2>
+      <p>Pick a country or province, draw a shape on the map, or enter coordinates.</p>
+    </header>
+
+    <div class="toolbar reveal">
+      <label class="menu">Country
         <select id="selCountry" aria-label="Country"></select>
       </label>
-      <label>State or province
+      <label class="menu">State or province
         <select id="selProv" aria-label="State or province"></select>
       </label>
       <details class="coords">
-        <summary>Enter coordinates</summary>
+        <summary>Coordinates</summary>
         <div class="coordrow">
-          <label>Lat <input id="inLat" type="number" step="0.01" value="0.50" min="-11.5" max="29"></label>
-          <label>Lon <input id="inLon" type="number" step="0.01" value="101.50" min="92" max="141.5"></label>
-          <label>Radius km <input id="inRad" type="number" step="5" value="50" min="10" max="1000"></label>
-          <button id="btnCircle" type="button">Use circle</button>
+          <label>Latitude <input id="inLat" type="number" step="0.01" value="0.50" min="-11.5" max="29"></label>
+          <label>Longitude <input id="inLon" type="number" step="0.01" value="101.50" min="92" max="141.5"></label>
+          <label>Radius, km <input id="inRad" type="number" step="5" value="50" min="10" max="1000"></label>
+          <button id="btnCircle" class="btn small" type="button">Use this circle</button>
         </div>
       </details>
     </div>
-    <div class="quick" id="quick" aria-label="Quick picks"></div>
-    <div id="map" aria-label="Map of hotspot density. Use the toolbar to draw a rectangle, polygon or circle."></div>
-    <div class="maplegend">
-      <span id="maplegendtxt">Hotspots per cell</span>
-      <canvas id="maplegendbar" width="220" height="10"></canvas>
-      <span class="hint">low</span><span class="hint right">high</span>
-    </div>
-    <p class="hint">Draw a rectangle, polygon or circle with the map toolbar, or pick a region above. Hover a cell for its count. Base image: NASA Blue Marble.</p>
-  </div>
+    <div class="quick reveal" id="quick" aria-label="Quick picks"></div>
 
-  <div class="card">
-    <div class="cardhead">
-      <h2>2. What is happening there</h2>
-      <span class="hint" id="aoiname"></span>
+    <div class="explore-grid reveal">
+      <div class="mapcol">
+        <div id="map" aria-label="Map of hotspot density. Use the toolbar to draw a rectangle, polygon or circle."></div>
+        <div class="maplegend">
+          <span id="mapcap"></span>
+          <span class="scale"><span>fewer</span><canvas id="maplegendbar" width="160" height="8"></canvas><span>more</span></span>
+        </div>
+        <p class="cap" id="maplegendtxt"></p>
+      </div>
+
+      <div class="panel">
+        <div class="place">
+          <h3 id="aoititle"></h3>
+          <p class="cap" id="aoiname"></p>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div class="charthead">
+          <h4>Burning by year</h4>
+          <span class="legend" id="annualLegend"></span>
+        </div>
+        <div id="annual" class="chart"></div>
+        <p class="cap" id="annualNote"></p>
+      </div>
     </div>
-    <div class="tiles" id="tiles"></div>
-    <div class="cardhead sub">
-      <h3>Burning by year</h3>
-      <span class="legend" id="annualLegend"></span>
-    </div>
-    <div id="annual" class="chart"></div>
-    <p class="hint" id="annualNote"></p>
   </div>
 </section>
 
-<section class="card" id="calendar">
-  <div class="cardhead">
-    <h2>3. Burning activity calendar</h2>
-    <span class="hint" id="calcap"></span>
-  </div>
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Calendar view">
-      <button data-view="h" class="on" type="button">Harmonized</button>
-      <button data-view="raw" type="button">Raw sensors</button>
-      <button data-view="anom" type="button">Compared with normal</button>
+<section class="band" id="calendar">
+  <div class="wrap">
+    <header class="sechead reveal">
+      <h2>Burning activity calendar.</h2>
+      <p id="calcap"></p>
+    </header>
+    <div class="controls reveal">
+      <div class="seg" role="group" aria-label="Calendar view" style="--n:3;--i:0">
+        <button data-view="h" class="on" type="button">Harmonized</button>
+        <button data-view="raw" type="button">Raw sensors</button>
+        <button data-view="anom" type="button">Versus normal</button>
+      </div>
+      <span class="spacer"></span>
+      <label class="menu">From <select id="selY0"></select></label>
+      <label class="menu">To <select id="selY1"></select></label>
+      <label class="menu">Colours
+        <select id="selRamp">
+          <option value="ember">Ember</option>
+          <option value="viridis">Viridis, colour-blind safe</option>
+          <option value="blue">Blue</option>
+          <option value="grey">Greyscale, for print</option>
+        </select>
+      </label>
+      <label class="menu">Scale
+        <select id="selScale">
+          <option value="sqrt">Square root</option>
+          <option value="linear">Linear</option>
+          <option value="log">Logarithmic</option>
+        </select>
+      </label>
     </div>
-    <label>From <select id="selY0"></select></label>
-    <label>To <select id="selY1"></select></label>
-    <label>Colours
-      <select id="selRamp">
-        <option value="ember">Ember (default)</option>
-        <option value="viridis">Viridis (colour-blind safe)</option>
-        <option value="blue">Blue</option>
-        <option value="grey">Greyscale (print)</option>
-      </select>
-    </label>
-    <label>Scale
-      <select id="selScale">
-        <option value="sqrt">Square root</option>
-        <option value="linear">Linear</option>
-        <option value="log">Logarithmic</option>
-      </select>
-    </label>
-    <span class="spacer"></span>
-    <div class="dl">
-      <button id="dlMonthly" type="button" title="Monthly table for this area">CSV: monthly</button>
-      <button id="dlCells" type="button" title="Grid-cell records for this area and period">CSV: grid records</button>
-      <button id="dlPng" type="button" title="Calendar image">PNG</button>
-      <button id="dlLink" type="button" title="Copy a link to this exact view">Copy link</button>
+    <div id="rawwarn" class="note" hidden></div>
+    <div class="calcard reveal">
+      <div class="calwrap"><div id="cal" class="cal"></div></div>
+      <div class="callegend">
+        <span class="scale"><canvas id="callegendbar" width="200" height="8"></canvas><span id="callegendtxt"></span></span>
+        <span class="keyitem"><i class="key est"></i>converted from MODIS, 2000-2011</span>
+        <span class="keyitem"><i class="key meas"></i>measured by VIIRS, 2012 on</span>
+        <span class="keyitem"><i class="key part"></i>month in progress</span>
+      </div>
     </div>
-  </div>
-  <div id="rawwarn" class="warn" hidden></div>
-  <div class="calwrap"><div id="cal" class="cal"></div></div>
-  <div class="callegend">
-    <canvas id="callegendbar" width="260" height="10"></canvas>
-    <span id="callegendtxt" class="hint"></span>
-    <span class="hint keyitem"><i class="key est"></i> converted from MODIS (2000-2011)</span>
-    <span class="hint keyitem"><i class="key meas"></i> measured by VIIRS (2012 on)</span>
-    <span class="hint keyitem"><i class="key part"></i> month in progress</span>
-  </div>
-  <p class="hint">Click a month to map it. Click a year label to open its day-by-day view. Values are VIIRS-equivalent hotspots.</p>
-</section>
-
-<section class="grid2">
-  <div class="card">
-    <div class="cardhead">
-      <h2>4. The burning season</h2>
-      <span class="legend" id="seasonLegend"></span>
+    <div class="belowcal reveal">
+      <p class="cap">Click a month to see it on the map. Click a year to open it day by day. Values are VIIRS-equivalent hotspots.</p>
+      <div class="dl">
+        <button id="dlMonthly" class="btn small" type="button" title="Monthly table for this area">Monthly CSV</button>
+        <button id="dlCells" class="btn small" type="button" title="Grid-cell records for this area and period">Grid records CSV</button>
+        <button id="dlPng" class="btn small" type="button" title="Calendar image">PNG</button>
+        <button id="dlLink" class="btn small" type="button" title="Copy a link to this exact view">Copy link</button>
+      </div>
     </div>
-    <div id="season" class="chart"></div>
-    <p class="hint" id="seasonNote"></p>
-  </div>
-  <div class="card">
-    <div class="cardhead">
-      <h2>5. Day by day: <span id="dailyYear"></span></h2>
-      <label class="inline">Year <select id="selDaily"></select></label>
-      <button id="dlDaily" type="button">CSV: daily</button>
-    </div>
-    <div id="daily" class="daily"></div>
-    <p class="hint" id="dailyNote"></p>
   </div>
 </section>
 
-<section class="card" id="evidence">
-  <div class="cardhead">
-    <h2>6. Evidence: can the harmonized record be trusted?</h2>
+<section class="band tint" id="rhythm">
+  <div class="wrap">
+    <header class="sechead reveal">
+      <h2>The rhythm of a year.</h2>
+      <p>When the burning season arrives, how long it lasts, and how one year compares with the rest.</p>
+    </header>
+    <div class="pair reveal">
+      <div class="card">
+        <div class="charthead">
+          <h4>The burning season</h4>
+          <span class="legend" id="seasonLegend"></span>
+        </div>
+        <div id="season" class="chart"></div>
+        <p class="cap" id="seasonNote"></p>
+      </div>
+      <div class="card">
+        <div class="charthead">
+          <h4>Day by day, <span id="dailyYear"></span></h4>
+          <span class="spacer"></span>
+          <label class="menu">Year <select id="selDaily"></select></label>
+          <button id="dlDaily" class="btn small" type="button">Daily CSV</button>
+        </div>
+        <div id="daily" class="daily"></div>
+        <p class="cap" id="dailyNote"></p>
+      </div>
+    </div>
   </div>
-  <div class="tiles ev" id="evtiles"></div>
-  <div class="grid3">
-    <div>
-      <h3>Tested against years it never saw</h3>
-      <div id="evYearly" class="chart"></div>
-      <p class="hint" id="evYearlyNote"></p>
-    </div>
-    <div>
-      <h3>Each dot is one area in one month</h3>
-      <div id="evScatter" class="chart"></div>
-      <p class="hint">Held-out 2.5 degree blocks, 2012-2021, both axes logarithmic. On the diagonal, the MODIS-based estimate equals what VIIRS really counted.</p>
-    </div>
-    <div>
-      <h3>Why one conversion number fails</h3>
-      <div class="alphawrap"><canvas id="alphamap" width="495" height="405"></canvas></div>
-      <div class="maplegend"><span>VIIRS hotspots per MODIS hotspot</span><canvas id="alphalegend" width="200" height="10"></canvas><span class="hint">2x</span><span class="hint right">12x and more</span></div>
-    </div>
-  </div>
-  <h3>Four ways to convert MODIS, scored on held-out years</h3>
-  <div class="tablewrap"><table class="models" id="evTable"></table></div>
-  <p class="hint" id="evTableNote"></p>
 </section>
 
-<section class="card" id="method">
-  <div class="cardhead"><h2>7. How it works</h2></div>
-  <div class="method">
-    <div>
-      <h3>The problem</h3>
-      <p>MODIS (1 km pixels, since 2000) and VIIRS (375 m pixels, since 2012) watch the same fires but count them differently. VIIRS sees small and cool fires that MODIS misses. Put the two records end to end and burning seems to jump several-fold in 2012. That jump is the instrument, not the land.</p>
-      <p>The handover is under way now. Suomi NPP stopped delivering FIRMS data in November 2026 and Terra and Aqua MODIS are due to stop in 2027.</p>
+<section class="band" id="evidence">
+  <div class="wrap">
+    <header class="sechead reveal">
+      <h2>Tested against years it never saw.</h2>
+      <p>Conversion factors were learned from 2012 to 2021, then frozen and applied to later years.</p>
+    </header>
+    <div class="tiles ev reveal" id="evtiles"></div>
+    <div class="grid3 reveal">
+      <figure class="card">
+        <figcaption><h4>Year by year</h4></figcaption>
+        <div id="evYearly" class="chart"></div>
+        <p class="cap" id="evYearlyNote"></p>
+      </figure>
+      <figure class="card">
+        <figcaption><h4>Area by area, month by month</h4></figcaption>
+        <div id="evScatter" class="chart"></div>
+        <p class="cap">Held-out 2.5 degree blocks, 2012-2021, both axes logarithmic. On the diagonal, the estimate from MODIS equals what VIIRS counted.</p>
+      </figure>
+      <figure class="card">
+        <figcaption><h4>Why one conversion number fails</h4></figcaption>
+        <div class="alphawrap"><canvas id="alphamap" width="495" height="405"></canvas></div>
+        <div class="maplegend"><span>VIIRS hotspots per MODIS hotspot</span><span class="scale"><span>2x</span><canvas id="alphalegend" width="120" height="8"></canvas><span>12x</span></span></div>
+      </figure>
     </div>
-    <div>
-      <h3>The harmonization</h3>
-      <ol>
-        <li><strong>One unit.</strong> Everything is expressed as VIIRS-equivalent hotspots, the unit that continues into the future.</li>
-        <li><strong>Learned per place.</strong> For each 0.1 degree cell BARA learns how many VIIRS hotspots correspond to one MODIS hotspot, from the ten years both flew (2012-2021). Cells with little data borrow from their neighbourhood.</li>
-        <li><strong>Sensor-aware by day.</strong> Each day uses the best sensor set that delivered data, including Terra-only (2000-2002), outages, and NOAA-20 after Suomi NPP retired.</li>
-        <li><strong>Checked blind.</strong> Each year is hidden in turn and predicted from MODIS alone, then compared with VIIRS. Years 2022-2025 are a second, forward test.</li>
-      </ol>
+    <div class="reveal">
+      <h4 class="tabletitle">Four ways to convert MODIS, scored on held-out years</h4>
+      <div class="tablewrap"><table class="models" id="evTable"></table></div>
+      <p class="cap" id="evTableNote"></p>
     </div>
-    <div>
-      <h3>Data and limits</h3>
-      <p id="methodData"></p>
-      <p>Hotspots are satellite detections of heat, not confirmed fires or burned area. Cloud and thick smoke hide fires from every sensor. Values before 2012 are estimates with a stated range. Small areas and single months carry more uncertainty than regions and seasons.</p>
-      <p class="ai">AI use: the code, text and charts of this project were generated with an AI assistant (Claude), directed by the team. No NASA branding is used. NASA does not endorse this project.</p>
+  </div>
+</section>
+
+<section class="band tint" id="method">
+  <div class="wrap">
+    <header class="sechead reveal">
+      <h2>How it works.</h2>
+    </header>
+    <div class="method reveal">
+      <div>
+        <h4>The problem</h4>
+        <p>MODIS (1 km pixels, since 2000) and VIIRS (375 m pixels, since 2012) watch the same fires but count them differently. VIIRS sees small and cool fires that MODIS misses. Put the two records end to end and burning seems to jump several-fold in 2012. That jump is the instrument, not the land.</p>
+        <p>The handover is under way now. Suomi NPP stopped delivering FIRMS data in November 2026, and Terra and Aqua MODIS are due to stop in 2027.</p>
+      </div>
+      <div>
+        <h4>The harmonization</h4>
+        <ol>
+          <li><strong>One unit.</strong> Everything is expressed as VIIRS-equivalent hotspots, the unit that continues into the future.</li>
+          <li><strong>Learned per place.</strong> For each 0.1 degree cell, BARA learns how many VIIRS hotspots correspond to one MODIS hotspot, from the ten years both flew. Cells with little data borrow from their neighbourhood.</li>
+          <li><strong>Sensor-aware by day.</strong> Each day uses the best sensor set that delivered data, including Terra only (2000-2002), outages, and NOAA-20 after Suomi NPP retired.</li>
+          <li><strong>Checked blind.</strong> Each year is hidden in turn and predicted from MODIS alone, then compared with VIIRS. Years 2022-2025 are a second, forward test.</li>
+        </ol>
+      </div>
+      <div>
+        <h4>Data and limits</h4>
+        <p id="methodData"></p>
+        <p>Hotspots are satellite detections of heat, not confirmed fires or burned area. Cloud and thick smoke hide fires from every sensor. Values before 2012 are estimates with a stated range. Small areas and single months carry more uncertainty than regions and seasons.</p>
+        <p class="fine">AI use: the code, text and charts of this project were generated with an AI assistant (Claude), directed by the team. No NASA branding is used. NASA does not endorse this project.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -212,8 +249,10 @@
 </main>
 
 <footer class="foot">
-  <span>BARA by team Synkrix, Kuala Lumpur. NASA Space Apps Challenge 2026: Harmonization of MODIS and VIIRS Hot Spots.</span>
-  <span id="footdata"></span>
+  <div class="wrap">
+    <span>BARA by team Synkrix, Kuala Lumpur. NASA Space Apps Challenge 2026: Harmonization of MODIS and VIIRS Hot Spots.</span>
+    <span id="footdata"></span>
+  </div>
 </footer>
 
 <div id="tip" class="tip" role="tooltip" hidden></div>

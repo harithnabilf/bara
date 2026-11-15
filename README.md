@@ -109,3 +109,7 @@ BARA_LAST_DAY=2026-11-14 python pipeline/harmonize.py work docs/data
 ## AI use
 
 The code, text, charts and slides of this project were generated with an AI assistant (Claude), directed by the team. Every source file carries a note to that effect. No NASA branding is used, and NASA does not endorse this project.
+
+## License
+
+The source code and documentation are released under the MIT License (see `LICENSE`). NASA FIRMS data, the NASA Blue Marble image, Natural Earth boundaries, Leaflet and Leaflet.draw keep their own terms, listed in `LICENSE`.

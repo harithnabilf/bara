@@ -1,5 +1,5 @@
 // BARA - Burning Activity Record Almanac. Team Synkrix, NASA Space Apps Challenge 2026.
-// Code written with AI assistance (Claude). Data: NASA FIRMS (MODIS C6.1, VIIRS 375 m).
+// Code generated with an AI assistant (Claude), directed by the team. Data: NASA FIRMS (MODIS C6.1, VIIRS 375 m).
 
 const $ = (s) => document.querySelector(s);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -10,14 +10,14 @@ const RAMPS = {
   blue: ['#e6f0fd', '#cde2fb', '#9ec5f4', '#6da7ec', '#3987e5', '#256abf', '#184f95', '#0d366b'],
   grey: ['#f4f4f2', '#dcdcd8', '#bdbdb8', '#9a9a95', '#777772', '#555551', '#363633', '#1a1a19'],
 };
-const DIV_LOW = ['#f0efec', '#b7d3f6', '#5598e7', '#184f95'];   // below normal (blue arm)
-const DIV_HIGH = ['#f0efec', '#f5b9a8', '#e0654d', '#a3221d'];  // above normal (red arm)
-const C = { h: '#2a78d6', m: '#eb6834', v: '#1baf7a', ink2: '#52514e', muted: '#898781', grid: '#e1e0d9', axis: '#c3c2b7' };
+const DIV_LOW = ['#f2f2f4', '#b7d3f6', '#5598e7', '#184f95'];   // below normal (blue arm)
+const DIV_HIGH = ['#f2f2f4', '#f5b9a8', '#e0654d', '#a3221d'];  // above normal (red arm)
+const C = { h: '#2a78d6', hs: '#a9cdf6', m: '#eb6834', v: '#1baf7a', ink2: '#6e6e73', muted: '#86868b', grid: '#ebebf0', axis: '#d2d2d7' };
 const STATUS = {
-  extreme: { label: 'Extreme', color: '#d03b3b', icon: '▲▲' },
-  above: { label: 'Above normal', color: '#ec835a', icon: '▲' },
-  normal: { label: 'Near normal', color: '#0ca30c', icon: '●' },
-  below: { label: 'Below normal', color: '#5598e7', icon: '▼' },
+  extreme: { label: 'Extreme', color: '#d70015' },
+  above: { label: 'Above normal', color: '#f56300' },
+  normal: { label: 'Near normal', color: '#248a3d' },
+  below: { label: 'Below normal', color: '#0071e3' },
 };
 const QUICK = [
   ['all', 'All ASEAN'], ['r:IDN-riau', 'Riau, Sumatra'], ['r:IDN-central-kalimantan', 'Central Kalimantan'],
@@ -294,12 +294,13 @@ function yearTotals() {
 const mercY = (lat) => { const s = Math.sin(lat * Math.PI / 180); return Math.log((1 + s) / (1 - s)) / 2; };
 function initMap() {
   const latMax = G.lat0 + G.ny * G.res, lonMax = G.lon0 + G.nx * G.res;
-  map = L.map('map', { minZoom: 3, maxZoom: 9, zoomSnap: 0.25, attributionControl: true, worldCopyJump: false, preferCanvas: true })
+  map = L.map('map', { minZoom: 3.5, maxZoom: 9, zoomSnap: 0.25, attributionControl: true, worldCopyJump: false, preferCanvas: true, maxBoundsViscosity: 1 })
     .fitBounds([[-11, 93], [28, 141]]);
   map.attributionControl.setPrefix(false);
   // One bundled NASA Blue Marble image: the map never depends on a live tile server.
   map.createPane('base').style.zIndex = 200;
-  L.imageOverlay('img/basemap.jpg', [[-15, 88], [32, 146]],
+  map.setMaxBounds([[-35, 70], [50, 165]]);
+  L.imageOverlay('img/basemap_wide.jpg', [[-35, 70], [50, 165]],
     { pane: 'base', interactive: false, attribution: 'Base image: NASA Blue Marble (GIBS). Boundaries: Natural Earth' }).addTo(map);
   map.createPane('density').style.zIndex = 350;
   map.createPane('lines').style.zIndex = 360;
@@ -322,6 +323,7 @@ function initMap() {
     showTip(`<b>${esc(name)}</b>${row('Hotspots in this cell', fmt(S.densitySums ? S.densitySums[c] : 0), C.h)}<div style="color:${C.muted};margin-top:3px">${e.latlng.lat.toFixed(2)}, ${e.latlng.lng.toFixed(2)} · ${S.densityCap || ''}</div>`, e.originalEvent);
   });
   map.on('mouseout', hideTip);
+  if ('ResizeObserver' in window) new ResizeObserver(() => map.invalidateSize()).observe($('#map'));
   outlineLayer = L.layerGroup().addTo(map);
   drawnLayer = new L.FeatureGroup().addTo(map);
   const shape = { color: '#ffffff', weight: 2.5, fillOpacity: 0.04, dashArray: '6 4' };
@@ -405,7 +407,7 @@ function drawRampBar(cv, stops, stops2) {
 function chip(key) {
   if (!key) return '';
   const s = STATUS[key];
-  return `<span class="chip"><i style="background:${s.color}"></i>${s.icon} ${s.label}</span>`;
+  return `<span class="status"><i style="background:${s.color}"></i>${s.label}</span>`;
 }
 function vsNormal(value, sorted) {
   const med = quantile(sorted, 0.5);
@@ -462,7 +464,14 @@ function renderTiles() {
   let cells = 0, km2 = 0;
   const n = G.nx * G.ny;
   if (S.mask) for (let c = 0; c < n; c++) if (S.mask[c]) { cells++; km2 += 123.6 * Math.cos(cellLat(c) * Math.PI / 180); }
-  $('#aoiname').textContent = aoiLabel(S.aoi) + (S.mask ? ` · ${cells.toLocaleString('en-US')} grid cells, about ${fmt(km2)} km²` : '');
+  const a = S.aoi, pr = a.type === 'preset' ? D.byId[a.id].properties : null;
+  $('#aoititle').textContent = a.type === 'all' ? 'All of ASEAN' : pr ? pr.name : a.type === 'circle' ? 'Custom circle' : a.type === 'rect' ? 'Custom rectangle' : 'Custom polygon';
+  const bits = [];
+  if (a.type === 'all') bits.push('11 countries');
+  else if (pr && pr.level === 1) bits.push(pr.country);
+  else if (!pr) bits.push(aoiLabel(a));
+  if (S.mask) bits.push(`${cells.toLocaleString('en-US')} grid cells`, `about ${fmt(km2)} km²`);
+  $('#aoiname').textContent = bits.join(' · ');
 }
 
 // ---------------------------------------------------------------- svg helpers
@@ -495,25 +504,24 @@ function renderAnnual() {
   const ymax = niceMax(Math.max(1, ...all.map((y) => Math.max(y.h, y.hi || 0))));
   const bw = (W - pad.l - pad.r) / Math.max(1, all.length), X = (i) => pad.l + i * bw, Y = (v) => H - pad.b - (H - pad.t - pad.b) * (v / ymax);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hotspots per year: harmonized record against raw sensor counts">`;
-  s += `<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#9ec5f4"/><rect width="3" height="6" fill="${C.h}"/></pattern></defs>`;
   s += yAxis(W, H, pad, ymax);
   all.forEach((y, i) => {
     const x = X(i) + 1, w = Math.max(2, bw - 2), top = Y(y.h), hh = H - pad.b - top;
-    s += `<path d="M${x},${H - pad.b} V${top + Math.min(4, hh)} Q${x},${top} ${x + Math.min(4, w / 2)},${top} H${x + w - Math.min(4, w / 2)} Q${x + w},${top} ${x + w},${top + Math.min(4, hh)} V${H - pad.b} Z" fill="${y.est ? 'url(#hat)' : C.h}" opacity="${y.complete ? 1 : 0.55}"/>`;
-    if (y.lo != null) s += `<line x1="${x + w / 2}" x2="${x + w / 2}" y1="${Y(y.lo)}" y2="${Y(y.hi)}" stroke="#0b0b0b" stroke-width="1.2" opacity="0.7"/>`;
+    s += `<path d="M${x},${H - pad.b} V${top + Math.min(4, hh)} Q${x},${top} ${x + Math.min(4, w / 2)},${top} H${x + w - Math.min(4, w / 2)} Q${x + w},${top} ${x + w},${top + Math.min(4, hh)} V${H - pad.b} Z" fill="${y.est ? C.hs : C.h}" opacity="${y.complete ? 1 : 0.55}"/>`;
+    if (y.lo != null) s += `<line x1="${x + w / 2}" x2="${x + w / 2}" y1="${Y(y.lo)}" y2="${Y(y.hi)}" stroke="#1d1d1f" stroke-width="1.2" opacity="0.65"/>`;
     if (i % (all.length > 16 ? 3 : 1) === 0 || i === all.length - 1) s += `<text x="${x + w / 2}" y="${H - 9}" text-anchor="middle">${String(y.year).slice(2).padStart(2, '0') === '' ? y.year : "'" + String(y.year).slice(2)}</text>`;
   });
   const line = (key, color, from) => {
     const pts = all.map((y, i) => [X(i) + bw / 2, Y(y[key]), y]).filter((p) => p[2].year >= from && p[2][key] > 0);
     if (!pts.length) return '';
     return `<polyline points="${pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="2"/>`
-      + pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="${color}" stroke="#fcfcfb" stroke-width="1.5"/>`).join('');
+      + pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="${color}" stroke="#ffffff" stroke-width="1.5"/>`).join('');
   };
   s += line('m', C.m, 2001) + line('v', C.v, 2012);
   all.forEach((y, i) => { s += `<rect data-i="${i}" x="${X(i)}" y="${pad.t}" width="${bw}" height="${H - pad.t - pad.b}" fill="transparent"/>`; });
   s += '</svg>';
   $('#annual').innerHTML = s;
-  $('#annualLegend').innerHTML = `<span><i style="background:${C.h}"></i>BARA harmonized (VIIRS measured)</span><span><i style="background:repeating-linear-gradient(135deg,${C.h},${C.h} 3px,#9ec5f4 3px,#9ec5f4 6px)"></i>BARA harmonized (converted from MODIS)</span><span><i class="dot" style="background:${C.m}"></i>Raw MODIS count</span><span><i class="dot" style="background:${C.v}"></i>Raw VIIRS count</span>`;
+  $('#annualLegend').innerHTML = `<span><i style="background:${C.h}"></i>Measured by VIIRS</span><span><i style="background:${C.hs}"></i>Converted from MODIS</span><span><i class="dot" style="background:${C.m}"></i>Raw MODIS</span><span><i class="dot" style="background:${C.v}"></i>Raw VIIRS</span>`;
   bindTips($('#annual'), (i) => {
     const y = all[i];
     return `<b>${y.year}${y.complete ? '' : ' (incomplete year)'}</b>${row('BARA harmonized', fmt(y.h), C.h)}${y.lo != null ? row('Typical range', `${fmt(y.lo)} to ${fmt(y.hi)}`) : ''}${row('Raw MODIS', fmt(y.m), C.m)}${y.year >= 2012 ? row('Raw VIIRS (S-NPP)', fmt(y.v), C.v) : ''}${row('Source', y.est ? 'converted from MODIS' : 'measured by VIIRS')}`;
@@ -523,8 +531,8 @@ function renderAnnual() {
     const rm = pre.reduce((a, y) => a + y.m, 0) / pre.length, rv = post.reduce((a, y) => a + y.v, 0) / post.length;
     const hp = pre.reduce((a, y) => a + y.h, 0) / pre.length, hq = post.reduce((a, y) => a + y.h, 0) / post.length;
     $('#annualNote').textContent = rm > 0 && hp > 0
-      ? `Raw counts would say burning rose ${(rv / rm).toFixed(1)}x after 2012 (orange to green dots). On one scale the change is ${(hq / hp).toFixed(2)}x. Thin black lines show the typical range of each converted year.`
-      : 'Thin black lines show the typical range of each converted year.';
+      ? `Raw counts would say burning rose ${(rv / rm).toFixed(1)}x after 2012, from the orange dots to the green. On one scale the change is ${(hq / hp).toFixed(2)}x. Thin lines show the typical range of each converted year.`
+      : 'Thin lines show the typical range of each converted year.';
   } else $('#annualNote').textContent = '';
 }
 
@@ -570,9 +578,9 @@ function renderCalendar() {
   h += '<div class="yr norm normrow" style="cursor:default">Normal</div>';
   for (let g = 0; g < 12; g++) {
     const med = info.med[g];
-    h += `<div class="c norm normrow" data-n="${g}" style="background:#f0efec;cursor:default">${isNaN(med) ? '-' : fmtShort(med)}</div>`;
+    h += `<div class="c norm normrow" data-n="${g}">${isNaN(med) ? '-' : fmtShort(med)}</div>`;
   }
-  h += '<div class="tot normrow hint">median month</div>';
+  h += '<div class="tot normrow">median month</div>';
   const cal = $('#cal');
   cal.innerHTML = h;
   bindTips(cal, (ym) => {
@@ -596,12 +604,12 @@ function renderCalendar() {
   const warn = $('#rawwarn');
   warn.hidden = S.view !== 'raw';
   if (S.view === 'raw') warn.innerHTML = '<strong>This is the uncorrected record.</strong> MODIS counts until January 2012, VIIRS counts after. The step at 2012 is the change of instrument, not a change in burning. Switch back to Harmonized to remove it.';
-  $('#calcap').textContent = `${aoiLabel(S.aoi)} · ${S.view === 'raw' ? 'raw detections' : 'VIIRS-equivalent hotspots'} per month`;
+  $('#calcap').textContent = `${S.view === 'raw' ? 'Raw detections' : 'VIIRS-equivalent hotspots'} per month. ${aoiLabel(S.aoi)}.`;
 }
 
 // ---------------------------------------------------------------- season profile
 function renderSeason() {
-  const W = 640, H = 250, pad = { l: 46, r: 14, t: 12, b: 26 };
+  const W = 640, H = 300, pad = { l: 46, r: 14, t: 12, b: 26 };
   const cl = []; for (let m = 0; m < 12; m++) cl.push(climatology(m));
   const q = (p) => cl.map((c) => (c.length ? quantile(c, p) : 0));
   const p25 = q(0.25), p50 = q(0.5), p75 = q(0.75), p90 = q(0.9);
@@ -615,7 +623,7 @@ function renderSeason() {
   s += `<polyline points="${p50.map((v, m) => `${X(m)},${Y(v)}`).join(' ')}" fill="none" stroke="${C.ink2}" stroke-width="2" stroke-dasharray="5 4"/>`;
   const pts = cur.map((v, m) => (v == null ? null : [X(m), Y(v), m])).filter(Boolean);
   s += `<polyline points="${pts.map((p) => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="${C.h}" stroke-width="2.5"/>`;
-  s += pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${C.h}" stroke="#fcfcfb" stroke-width="2"/>`).join('');
+  s += pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${C.h}" stroke="#ffffff" stroke-width="2"/>`).join('');
   MONTHS.forEach((mn, m) => { s += `<text x="${X(m)}" y="${H - 9}" text-anchor="middle">${mn}</text><rect data-i="${m}" x="${X(m) - (W - pad.l - pad.r) / 24}" y="${pad.t}" width="${(W - pad.l - pad.r) / 12}" height="${H - pad.t - pad.b}" fill="transparent"/>`; });
   s += '</svg>';
   $('#season').innerHTML = s;
@@ -693,16 +701,16 @@ function renderEvidence() {
   // observed vs estimated per year
   const rows = ta.local.yearly.map((y) => ({ ...y, raw: ta.raw.yearly.find((q) => q.year === y.year).pred, fwd: false }));
   if (f) for (const y of f.yearly) rows.push({ ...y, raw: null, fwd: true });
-  const W = 420, H = 250, pad = { l: 46, r: 10, t: 12, b: 26 };
+  const W = 420, H = 320, pad = { l: 46, r: 10, t: 12, b: 26 };
   const ymax = niceMax(Math.max(...rows.map((r) => Math.max(r.obs, r.pred))));
   const X = (i) => pad.l + ((W - pad.l - pad.r) * (i + 0.5)) / rows.length, Y = (val) => H - pad.b - (H - pad.t - pad.b) * (val / ymax);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Observed VIIRS hotspots against BARA estimates from MODIS, by year">`;
   const f0 = rows.findIndex((r) => r.fwd);
-  if (f0 > 0) s += `<rect x="${X(f0) - (X(1) - X(0)) / 2}" y="${pad.t}" width="${W - pad.r - X(f0) + (X(1) - X(0)) / 2}" height="${H - pad.t - pad.b}" fill="#f0efec"/><text x="${W - pad.r - 4}" y="${pad.t + 12}" text-anchor="end" class="lbl">forward test</text>`;
+  if (f0 > 0) s += `<rect x="${X(f0) - (X(1) - X(0)) / 2}" y="${pad.t}" width="${W - pad.r - X(f0) + (X(1) - X(0)) / 2}" height="${H - pad.t - pad.b}" fill="rgba(0,0,0,0.05)" rx="6"/><text x="${W - pad.r - 4}" y="${pad.t + 12}" text-anchor="end" class="lbl">forward test</text>`;
   s += yAxis(W, H, pad, ymax);
   const ln = (key, color, dash) => {
     const p = rows.map((r, i) => (r[key] == null ? null : [X(i), Y(r[key])])).filter(Boolean);
-    return `<polyline points="${p.map((q) => q.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2" ${dash ? 'stroke-dasharray="5 4"' : ''}/>` + p.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="${color}" stroke="#fcfcfb" stroke-width="1.5"/>`).join('');
+    return `<polyline points="${p.map((q) => q.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2" ${dash ? 'stroke-dasharray="5 4"' : ''}/>` + p.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="${color}" stroke="#f5f5f7" stroke-width="1.5"/>`).join('');
   };
   s += ln('raw', C.m) + ln('obs', C.v) + ln('pred', C.h, true);
   rows.forEach((r, i) => { if (i % 2 === 0) s += `<text x="${X(i)}" y="${H - 9}" text-anchor="middle">'${String(r.year).slice(2)}</text>`; s += `<rect data-i="${i}" x="${X(i) - (X(1) - X(0)) / 2}" y="${pad.t}" width="${X(1) - X(0)}" height="${H - pad.t - pad.b}" fill="transparent"/>`; });
@@ -794,7 +802,7 @@ function calendarPng() {
   const cw = 62, ch = 26, L = 70, T = 78, W = L + 12 * cw + 30, H = T + rows * ch + 64;
   const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
   const x = cv.getContext('2d'); x.scale(2, 2);
-  x.fillStyle = '#fcfcfb'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
   x.fillStyle = '#0b0b0b'; x.font = '600 17px system-ui, sans-serif'; x.fillText('BARA burning activity calendar: ' + aoiLabel(S.aoi), 16, 28);
   x.fillStyle = '#52514e'; x.font = '12.5px system-ui, sans-serif';
   x.fillText(`${S.view === 'raw' ? 'Raw sensor detections (not harmonized)' : S.view === 'anom' ? 'Harmonized hotspots compared with the median month' : 'Harmonized VIIRS-equivalent hotspots per month'} · data NASA FIRMS (MODIS, VIIRS) to ${D.meta.last_day}`, 16, 48);
@@ -866,10 +874,13 @@ function initControls() {
   $('#selRamp').value = S.ramp; $('#selScale').value = S.scale;
   $('#selRamp').addEventListener('change', (e) => { S.ramp = e.target.value; renderCalendar(); renderDensity(); if (D.daily[S.focusYear]) renderDaily(); saveHash(); });
   $('#selScale').addEventListener('change', (e) => { S.scale = e.target.value; renderCalendar(); renderDensity(); if (D.daily[S.focusYear]) renderDaily(); saveHash(); });
-  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
-    S.view = b.dataset.view; document.querySelectorAll('.seg button').forEach((q) => q.classList.toggle('on', q === b)); renderCalendar(); saveHash();
-  }));
-  document.querySelectorAll('.seg button').forEach((q) => q.classList.toggle('on', q.dataset.view === S.view));
+  const segBtns = Array.from(document.querySelectorAll('.seg button'));
+  const syncSeg = () => {
+    segBtns.forEach((q) => q.classList.toggle('on', q.dataset.view === S.view));
+    $('.seg').style.setProperty('--i', segBtns.findIndex((q) => q.dataset.view === S.view));
+  };
+  segBtns.forEach((b) => b.addEventListener('click', () => { S.view = b.dataset.view; syncSeg(); renderCalendar(); saveHash(); }));
+  syncSeg();
   $('#selDaily').addEventListener('change', (e) => setFocusYear(+e.target.value));
   $('#dlMonthly').addEventListener('click', () => download(`bara-monthly-${aoiSlug(S.aoi)}-${S.y0}-${S.y1}.csv`, monthlyCsv()));
   $('#dlCells').addEventListener('click', () => { const r = cellsCsv(); download(`bara-grid-records-${aoiSlug(S.aoi)}.csv`, r.text); toast(r.capped ? `First ${r.n.toLocaleString('en-US')} records exported. Choose a smaller area, period or a single month for the rest.` : `${r.n.toLocaleString('en-US')} records exported`); });
@@ -880,10 +891,13 @@ function initControls() {
 function renderStatic() {
   const m = D.meta, det = Object.values(m.ingest.by_sensor).reduce((a, s) => a + s.detections, 0);
   const lastTxt = new Date(m.last_day + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  $('#lede').innerHTML = `<div class="item"><div class="big">${(det / 1e6).toFixed(1)} million</div><span>NASA FIRMS fire detections</span></div>
-    <div class="item"><div class="big">${m.years.length} years</div><span>November 2000 to ${lastTxt}</span></div>
-    <div class="item"><div class="big">1 scale</div><span>4 sensors, 11 ASEAN countries</span></div>
-    <div class="say"><strong>MODIS and VIIRS count the same fires differently.</strong> Spliced raw, the record jumps ${m.factors.TA.region.toFixed(1)}x in 2012. BARA converts every year to one unit, checks itself against years it never saw, and shows when and where burning is unusual.</div>`;
+  const fw = D.val.forward;
+  $('#herostats').innerHTML = [
+    [`${(det / 1e6).toFixed(1)}M`, 'NASA FIRMS fire detections'],
+    [String(m.years.length), `years, November 2000 to ${lastTxt}`],
+    [`${m.factors.TA.region.toFixed(1)}x`, 'the jump a raw splice shows in 2012'],
+    [fw ? `${fw.local.region.wape_pct.toFixed(1)}%` : '-', 'error on years it never saw'],
+  ].map(([v, k]) => `<div><dt>${v}</dt><dd>${k}</dd></div>`).join('');
   const b = m.ingest.by_sensor;
   $('#methodData').innerHTML = `Source: <a href="https://www.earthdata.nasa.gov/data/tools/firms" target="_blank" rel="noopener">NASA FIRMS</a> active fire detections. Terra MODIS ${fmt(b.T.detections)}, Aqua MODIS ${fmt(b.A.detections)}, Suomi NPP VIIRS ${fmt(b.S.detections)}, NOAA-20 VIIRS ${fmt(b.J.detections)}. Kept: presumed vegetation fires, MODIS confidence 30 or more, VIIRS nominal or high. Grid: 0.1 degree. Record ends ${lastTxt}.`;
   $('#footdata').textContent = `Data: NASA FIRMS. Record built ${m.generated_utc}.`;
@@ -902,6 +916,14 @@ async function main() {
   S.scale = ['sqrt', 'linear', 'log'].includes(p.get('scale')) ? p.get('scale') : 'sqrt';
   const selM = parseInt(p.get('m'), 10); S.selYm = isFinite(selM) && selM >= 0 && selM < NYM ? selM : null;
   $('#loading').remove(); $('#app').hidden = false;
+  const nav = $('#nav'), onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const reveals = document.querySelectorAll('.reveal');
+  if (navigator.webdriver || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) reveals.forEach((el) => el.classList.add('in'));
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    reveals.forEach((el) => io.observe(el));
+  }
   initMap(); initControls(); renderStatic(); renderEvidence();
   setAoi(decodeAoi(p.get('aoi')));
   setFocusYear(S.focusYear);
