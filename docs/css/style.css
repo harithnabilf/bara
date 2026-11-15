@@ -92,7 +92,8 @@ img.density { image-rendering: pixelated; image-rendering: crisp-edges; }
 .maplegend { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 12.5px; color: var(--ink2); flex-wrap: wrap; }
 .maplegend canvas, .callegend canvas { border-radius: 3px; border: 1px solid var(--ring); }
 
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.tiles.ev { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .tile { border: 1px solid var(--ring); border-radius: 9px; padding: 10px 12px; background: #fff; }
 .tile .k { font-size: 12.5px; color: var(--ink2); }
 .tile .v { font-size: 24px; font-weight: 650; line-height: 1.15; margin: 2px 0; }
@@ -185,3 +186,4 @@ table.models tr.used td { background: #eef5fd; font-weight: 600; }
 .loadbox .bar i { display: block; height: 100%; width: 0; background: #d9601a; transition: width 0.2s; }
 .loadbox span { color: var(--ink2); font-size: 13px; }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #0b0b0b; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13.5px; z-index: 3200; }
+.maplabel { color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-align: center; white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000; opacity: 0.85; pointer-events: none; }

@@ -294,19 +294,34 @@ function yearTotals() {
 const mercY = (lat) => { const s = Math.sin(lat * Math.PI / 180); return Math.log((1 + s) / (1 - s)) / 2; };
 function initMap() {
   const latMax = G.lat0 + G.ny * G.res, lonMax = G.lon0 + G.nx * G.res;
-  map = L.map('map', { minZoom: 3, maxZoom: 9, zoomSnap: 0.25, attributionControl: true, worldCopyJump: false })
+  map = L.map('map', { minZoom: 3, maxZoom: 9, zoomSnap: 0.25, attributionControl: true, worldCopyJump: false, preferCanvas: true })
     .fitBounds([[-11, 93], [28, 141]]);
   map.attributionControl.setPrefix(false);
-  const gibs = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best';
-  L.tileLayer(`${gibs}/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`,
-    { maxNativeZoom: 8, maxZoom: 9, attribution: 'Imagery and labels: NASA GIBS / Blue Marble, OpenStreetMap contributors' }).addTo(map);
+  // One bundled NASA Blue Marble image: the map never depends on a live tile server.
+  map.createPane('base').style.zIndex = 200;
+  L.imageOverlay('img/basemap.jpg', [[-15, 88], [32, 146]],
+    { pane: 'base', interactive: false, attribution: 'Base image: NASA Blue Marble (GIBS). Boundaries: Natural Earth' }).addTo(map);
   map.createPane('density').style.zIndex = 350;
-  map.createPane('refs').style.zIndex = 360;
-  map.getPane('refs').style.pointerEvents = 'none';
-  L.tileLayer(`${gibs}/Reference_Features_15m/default/GoogleMapsCompatible_Level13/{z}/{y}/{x}.png`, { pane: 'refs', maxNativeZoom: 9, maxZoom: 9, opacity: 0.8 }).addTo(map);
-  L.tileLayer(`${gibs}/Reference_Labels_15m/default/GoogleMapsCompatible_Level13/{z}/{y}/{x}.png`, { pane: 'refs', maxNativeZoom: 9, maxZoom: 9 }).addTo(map);
+  map.createPane('lines').style.zIndex = 360;
+  map.getPane('lines').style.pointerEvents = 'none';
   densityLayer = L.imageOverlay('data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',
     [[G.lat0, G.lon0], [latMax, lonMax]], { pane: 'density', opacity: 0.92, className: 'density', interactive: false }).addTo(map);
+  const lines = L.canvas({ pane: 'lines' });
+  const prov = L.geoJSON({ type: 'FeatureCollection', features: D.l1 }, { renderer: lines, interactive: false, style: { color: '#ffffff', weight: 0.6, opacity: 0.4, fill: false } });
+  L.geoJSON({ type: 'FeatureCollection', features: D.l0 }, { renderer: lines, interactive: false, style: { color: '#ffffff', weight: 1.1, opacity: 0.75, fill: false } }).addTo(map);
+  const showProv = () => { if (map.getZoom() >= 5.5) prov.addTo(map); else prov.remove(); };
+  map.on('zoomend', showProv); showProv();
+  const LABEL = { BRN: [4.5, 114.7], KHM: [12.6, 105], IDN: [-2.6, 118.3], LAO: [19.6, 102.4], MYS: [4.2, 102.2], MMR: [21.2, 96.4], PHL: [12.6, 122.6], SGP: [1.2, 103.9], THA: [15.6, 101], TLS: [-8.9, 125.9], VNM: [14.4, 108.4] };
+  D.l0.forEach((f) => { const c = LABEL[f.properties.iso3]; if (c) L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'maplabel', html: esc(f.properties.name), iconSize: [130, 14] }) }).addTo(map); });
+  map.on('mousemove', (e) => {
+    const ix = Math.floor((e.latlng.lng - G.lon0) / G.res), iy = Math.floor((e.latlng.lat - G.lat0) / G.res);
+    if (ix < 0 || iy < 0 || ix >= G.nx || iy >= G.ny || map.dragging.moving()) { hideTip(); return; }
+    const c = iy * G.nx + ix, a0 = D.a0[c], a1 = D.a1[c];
+    if (!a0) { hideTip(); return; }
+    const name = (a1 ? D.l1[a1 - 1].properties.name + ', ' : '') + D.l0[a0 - 1].properties.name;
+    showTip(`<b>${esc(name)}</b>${row('Hotspots in this cell', fmt(S.densitySums ? S.densitySums[c] : 0), C.h)}<div style="color:${C.muted};margin-top:3px">${e.latlng.lat.toFixed(2)}, ${e.latlng.lng.toFixed(2)} · ${S.densityCap || ''}</div>`, e.originalEvent);
+  });
+  map.on('mouseout', hideTip);
   outlineLayer = L.layerGroup().addTo(map);
   drawnLayer = new L.FeatureGroup().addTo(map);
   const shape = { color: '#ffffff', weight: 2.5, fillOpacity: 0.04, dashArray: '6 4' };
@@ -372,6 +387,7 @@ function renderDensity() {
   }
   ctx.putImageData(img, 0, 0);
   densityLayer.setUrl(cv.toDataURL());
+  S.densitySums = sums; S.densityCap = S.selYm != null ? ymLabel(S.selYm) : `${S.y0} to ${S.y1}`;
   $('#mapcap').textContent = cap + (S.selYm != null ? ' (click the month again to reset)' : '');
   $('#maplegendtxt').textContent = `Hotspots per 0.1 degree cell (top of scale: ${fmt(vmax)})`;
   drawRampBar($('#maplegendbar'), stops);
@@ -424,7 +440,12 @@ function renderTiles() {
     const rec = yt.reduce((a, b) => (b.h > a.h ? b : a)), last = yt[yt.length - 1];
     const sorted = yt.map((y) => y.h).sort((a, b) => a - b);
     tiles.push(`<div class="tile"><div class="k">Record year</div><div class="v">${rec.year}</div>
-      <div class="d">${fmt(rec.h)} hotspots${rec.est ? ' (converted from MODIS)' : ''}.</div><div class="d">${last.year} was the ${rankText(last.h, sorted.filter((v) => v !== last.h), 'year')}.</div></div>`);
+      <div class="d">${fmt(rec.h)} hotspots${rec.est ? ' (converted from MODIS)' : ''}.</div><div class="d">${(() => {
+        const cur = yearTotals().find((y) => !y.complete && y.year === D.meta.years[D.meta.years.length - 1].year);
+        if (!cur || !(cur.h > 0)) return `${last.year} was the ${rankText(last.h, sorted.filter((v) => v !== last.h), 'year')}.`;
+        const beaten = sorted.filter((v) => v < cur.h).length;
+        return `${cur.year} so far: ${fmt(cur.h)}, already more than ${beaten} of ${sorted.length} full years.`;
+      })()}</div></div>`);
   }
   {
     const mean = [];
@@ -450,7 +471,8 @@ function niceMax(v) {
   const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
 }
-function yAxis(W, H, pad, ymax, n = 4) {
+function yAxis(W, H, pad, ymax) {
+  const lead = ymax / Math.pow(10, Math.floor(Math.log10(ymax))), n = Math.abs(lead - 2.5) < 1e-9 || Math.abs(lead - 5) < 1e-9 ? 5 : 4;
   let s = '';
   for (let i = 0; i <= n; i++) {
     const v = (ymax * i) / n, y = H - pad.b - ((H - pad.t - pad.b) * i) / n;
@@ -883,5 +905,6 @@ async function main() {
   initMap(); initControls(); renderStatic(); renderEvidence();
   setAoi(decodeAoi(p.get('aoi')));
   setFocusYear(S.focusYear);
+  window.__bara = { map, S, D };
 }
 main();
