@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BARA - demo slides - Team Synkrix - NASA Space Apps Challenge 2026</title>
+<meta name="author" content="Team Synkrix (Harith Nabil bin Farouk)">
+<meta name="description" content="Seven-slide demo of BARA, the Burning Activity Record Almanac. Slides, code and charts were generated with an AI assistant (Claude), directed by the team.">
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #111; }
+  body { font: 28px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #0b0b0b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #fcfcfb; page-break-after: always; break-after: page; padding: 70px 90px 0; }
+  .slide.dark { background: #2b1206; color: #fbe9d7; }
+  h1 { font-size: 60px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .kicker { font-size: 24px; font-weight: 650; color: #b8430f; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; }
+  .dark .kicker { color: #f6b073; }
+  .sub { font-size: 30px; color: #52514e; margin: 0 0 30px; max-width: 1500px; }
+  .cols { display: flex; gap: 60px; align-items: flex-start; }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 20px; }
+  li { padding-left: 34px; position: relative; }
+  li::before { content: ""; position: absolute; left: 0; top: 13px; width: 14px; height: 14px; border-radius: 50%; background: #e6742a; }
+  b, strong { font-weight: 680; }
+  .shot { border-radius: 14px; border: 1px solid rgba(11,11,11,0.14); box-shadow: 0 18px 50px rgba(0,0,0,0.20); display: block; background: #fff; }
+  .cap { font-size: 21px; color: #898781; margin-top: 12px; }
+  .foot { position: absolute; left: 90px; right: 90px; bottom: 26px; display: flex; justify-content: space-between; font-size: 18px; color: #898781; }
+  .dark .foot { color: #c9a98c; }
+  .num { font-size: 76px; font-weight: 720; line-height: 1; color: #b8430f; }
+  .stat { flex: 1; border: 1px solid rgba(11,11,11,0.12); border-radius: 14px; padding: 22px 26px; background: #fff; }
+  .stat span { display: block; font-size: 22px; color: #52514e; margin-top: 10px; line-height: 1.3; }
+  .stats { display: flex; gap: 24px; margin-bottom: 28px; }
+  .step { border-left: 6px solid #e6742a; padding: 4px 0 4px 24px; }
+  .step b { display: block; font-size: 31px; }
+  .step span { color: #52514e; font-size: 25px; }
+  .steps { display: grid; gap: 24px; }
+  .logo { width: 84px; height: 84px; border-radius: 20px; background: #170903; display: grid; place-items: center; }
+  .logo i { width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #ffd08a, #f08a3c 55%, #a63c0b); box-shadow: 0 0 24px #f08a3c; display: block; }
+  .title { font-size: 150px; font-weight: 760; letter-spacing: 0.02em; line-height: 1; margin: 26px 0 6px; color: #fff; }
+  .chips { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 34px; }
+  .chip { border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 10px 22px; font-size: 23px; color: #ffe2c4; }
+  .meta { font-size: 25px; color: #e8c9ad; line-height: 1.55; margin-top: 34px; }
+  .meta b { color: #fff; }
+  .col3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+  .card { border: 1px solid rgba(11,11,11,0.12); border-radius: 14px; padding: 32px 34px; background: #fff; font-size: 28px; min-height: 520px; }
+  .card h3 { margin: 0 0 20px; font-size: 34px; color: #b8430f; }
+  .card ul { gap: 18px; }
+  .card li { padding-left: 26px; }
+  .card li::before { width: 11px; height: 11px; top: 15px; }
+  .big { font-size: 34px; line-height: 1.3; }
+  .link { color: #1c5cab; font-weight: 650; }
+  .dark .link { color: #ffd08a; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide dark">
+  <div class="cols" style="gap:70px; align-items:center; height: 930px;">
+    <div style="flex: 0 0 760px;">
+      <div class="logo"><i></i></div>
+      <div class="title">BARA</div>
+      <div style="font-size:44px; font-weight:600; color:#ffd08a;">Burning Activity Record Almanac</div>
+      <p style="font-size:34px; margin: 26px 0 0; color:#fbe9d7;">One fire record across MODIS and VIIRS, from 2000 to today.</p>
+      <div class="meta">
+        Team <b>Synkrix</b> · <b>Harith Nabil bin Farouk</b> · Kuala Lumpur, Malaysia<br>
+        Challenge: <b>Harmonization of MODIS and VIIRS Hot Spots</b><br>
+        Live app: <span class="link">harithnabilf.github.io/bara</span>
+      </div>
+      <div class="chips">
+        <span class="chip">30.0 million NASA FIRMS detections</span>
+        <span class="chip">27 years · 11 ASEAN countries</span>
+        <span class="chip">6.3% error on unseen years</span>
+      </div>
+    </div>
+    <img class="shot" src="img/asean_top.png" style="width: 960px;" alt="BARA web app: map of ASEAN hotspot density with status tiles and yearly chart">
+  </div>
+  <div class="foot"><span>BARA · Team Synkrix · NASA Space Apps Challenge 2026</span><span>AI-assisted: slides, code and charts generated with Claude · 1 / 7</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h1>The fire record changes rulers in 2012.</h1>
+  <p class="sub">MODIS and VIIRS watch the same fires and count them differently.</p>
+  <div class="cols">
+    <div style="flex: 0 0 790px;">
+      <ul class="big">
+        <li>VIIRS (375 m) sees small, cool fires that MODIS (1 km) misses. Across ASEAN it reports <b>4.9 hotspots for every MODIS hotspot</b>.</li>
+        <li>Put the raw records end to end and burning seems to jump in 2012. <b>That step is the instrument, not the land.</b></li>
+        <li>The handover is happening now. Suomi NPP left NASA FIRMS in November 2026. Terra and Aqua MODIS are due to stop in 2027.</li>
+        <li>Responders in the haze belt need to know one thing fast: <b>is this month normal?</b> A broken record cannot answer.</li>
+      </ul>
+    </div>
+    <div>
+      <img class="shot" src="img/raw_calendar.png" style="height: 700px;" alt="Raw sensor calendar showing a step change in 2012">
+      <div class="cap">Raw monthly counts, all ASEAN. Rows to 2011 are MODIS, rows from 2012 are VIIRS.</div>
+    </div>
+  </div>
+  <div class="foot"><span>BARA · Team Synkrix · NASA Space Apps Challenge 2026</span><span>AI-assisted: slides, code and charts generated with Claude · 2 / 7</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">The harmonization</div>
+  <h1>Every year on one scale, learned place by place.</h1>
+  <p class="sub">The unit is the VIIRS-equivalent hotspot, because VIIRS is the sensor that continues.</p>
+  <div class="cols">
+    <div class="steps" style="flex: 0 0 980px;">
+      <div class="step"><b>1. Clean</b><span>NASA FIRMS vegetation fires only, nominal and high confidence, on a 0.1° grid, counted per day and per sensor.</span></div>
+      <div class="step"><b>2. Learn a local factor</b><span>For each cell: how many VIIRS hotspots match one MODIS hotspot, from the ten years both flew (2012-2021). Sparse cells borrow from their neighbourhood.</span></div>
+      <div class="step"><b>3. Follow the sensors day by day</b><span>Terra only (2000-2002), Terra + Aqua, Suomi NPP, outages, then NOAA-20 after Suomi NPP retired. Each day uses the best set that delivered.</span></div>
+      <div class="step"><b>4. Test blind</b><span>Hide each year, predict it from MODIS alone, compare with what VIIRS saw. Four models were scored. The simplest winner was kept.</span></div>
+    </div>
+    <div>
+      <img class="shot" src="img/alpha_map.png" style="width: 690px;" alt="Map of the local MODIS to VIIRS conversion factor">
+      <div class="cap">VIIRS hotspots per MODIS hotspot: <b>3.2x to 9.1x</b> depending on place.<br>One global number cannot work.</div>
+    </div>
+  </div>
+  <div class="foot"><span>BARA · Team Synkrix · NASA Space Apps Challenge 2026</span><span>AI-assisted: slides, code and charts generated with Claude · 3 / 7</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">The evidence</div>
+  <h1>Checked against years it never saw.</h1>
+  <div class="stats" style="margin-top: 26px;">
+    <div class="stat"><div class="num">6.3%</div><span>average monthly miss for the region, forward test 2022-2025</span></div>
+    <div class="stat"><div class="num">-1.6%</div><span>bias of BARA on those years. Raw MODIS is 80% low</span></div>
+    <div class="stat"><div class="num">r 0.99</div><span>month-by-month agreement with VIIRS for 2.5° areas</span></div>
+    <div class="stat"><div class="num">1.002</div><span>NOAA-20 to Suomi NPP ratio, so the record carries on</span></div>
+  </div>
+  <img class="shot" src="img/evidence_charts.png" style="width: 1560px; margin: 0 auto;" alt="Validation charts: yearly observed against estimated, scatter, and local factor map">
+  <div class="cap">Left: VIIRS observed (green) against BARA's estimate from MODIS alone (blue, dashed) and raw MODIS (orange). Factors were frozen on 2012-2021.</div>
+  <div class="foot"><span>BARA · Team Synkrix · NASA Space Apps Challenge 2026</span><span>AI-assisted: slides, code and charts generated with Claude · 4 / 7</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">The web app</div>
+  <h1>A burning calendar anyone can read.</h1>
+  <div class="cols" style="margin-top: 26px;">
+    <div>
+      <img class="shot" src="img/kal_calendar.png" style="height: 760px;" alt="Burning activity calendar for Central Kalimantan, 2000 to 2026">
+    </div>
+    <div style="flex: 1;">
+      <p class="big" style="margin: 0 0 26px;"><b>Central Kalimantan reads like an El Niño diary:</b> 2002, 2006, 2015, 2019 and now 2026.</p>
+      <ul>
+        <li><b>Any area:</b> country, province, a drawn shape, or coordinates.</li>
+        <li><b>Three views:</b> harmonized, raw sensors, compared with normal.</li>
+        <li><b>Accessible colours:</b> colour-blind safe and greyscale ramps, numbers in every cell.</li>
+        <li><b>Drill down:</b> click a month to map it, open any year day by day.</li>
+        <li><b>Take it away:</b> CSV (monthly, grid records, daily), PNG, shareable link.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>BARA · Team Synkrix · NASA Space Apps Challenge 2026</span><span>AI-assisted: slides, code and charts generated with Claude · 5 / 7</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">In use</div>
+  <h1>What a responder sees this week.</h1>
+  <div class="cols" style="margin-top: 26px;">
+    <div>
+      <img class="shot" src="img/kal_top.png" style="width: 930px;" alt="Central Kalimantan status tiles, map and yearly chart">
+      <img class="shot" src="img/kal_season.png" style="width: 930px; margin-top: 16px;" alt="Seasonal profile and day-by-day view for 2026">
+    </div>
+    <div style="flex: 1;">
+      <div class="cap" style="margin: 0 0 18px; font-size: 23px;">Central Kalimantan, data to 14 November 2026</div>
+      <ul class="big">
+        <li>October 2026: <b>62,525 hotspots, 15x a normal October.</b></li>
+        <li>1 to 14 November: <b>20x the same days</b> in past years.</li>
+        <li>August to October holds <b>91% of a normal year's burning.</b> That is the critical period.</li>
+        <li>2026 so far already tops <b>21 of 24 full years.</b></li>
+      </ul>
+      <p style="margin-top: 28px; color:#52514e;">Before 2012 these comparisons were not possible on one scale. Now 27 years of context sit behind every number.</p>
+    </div>
+  </div>
+  <div class="foot"><span>BARA · Team Synkrix · NASA Space Apps Challenge 2026</span><span>AI-assisted: slides, code and charts generated with Claude · 6 / 7</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">Impact</div>
+  <h1>Built to outlive the sensors.</h1>
+  <p class="sub">When MODIS switches off in 2027, the 27-year record keeps its meaning.</p>
+  <div class="col3">
+    <div class="card">
+      <h3>Who it serves</h3>
+      <ul>
+        <li>Early warning and emergency responders in the haze belt</li>
+        <li>Land and peat managers planning patrols before the critical period</li>
+        <li>Scientists who need one consistent record</li>
+        <li>Journalists and the public asking "is this normal?"</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>NASA data at the core</h3>
+      <ul>
+        <li>NASA FIRMS active fires: MODIS Collection 6.1 on Terra and Aqua</li>
+        <li>VIIRS 375 m on Suomi NPP and NOAA-20, standard and near-real-time</li>
+        <li>NASA Blue Marble base image (GIBS)</li>
+        <li>30.0 million detections, November 2000 to 14 November 2026</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Open, cheap, honest</h3>
+      <ul>
+        <li>The whole record rebuilds on GitHub Actions in minutes</li>
+        <li>Static site: no server, no login, nothing to maintain</li>
+        <li>Stated limits: hotspots are not burned area, and values before 2012 carry a range</li>
+        <li>Next: NOAA-21, the rest of the world, daily refresh, alerts</li>
+      </ul>
+    </div>
+  </div>
+  <p class="big" style="margin-top: 38px;">Try it: <span class="link">harithnabilf.github.io/bara</span> &nbsp;·&nbsp; Code and method: <span class="link">github.com/harithnabilf/bara</span></p>
+  <div class="foot"><span>BARA · Team Synkrix · NASA Space Apps Challenge 2026</span><span>AI-assisted: slides, code and charts generated with Claude · 7 / 7</span></div>
+</section>
+
+</body>
+</html>
