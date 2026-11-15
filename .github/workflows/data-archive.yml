@@ -1,0 +1,98 @@
+name: Data 1 - fetch NASA FIRMS archive
+# Downloads the FIRMS country archive (MODIS, VIIRS S-NPP, VIIRS NOAA-20) for the 11 ASEAN
+# countries, one runner per product-year, and reduces each to daily 0.1 degree grid counts.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk:
+          - "modis 2000 ALL"
+          - "modis 2001 ALL"
+          - "modis 2002 ALL"
+          - "modis 2003 ALL"
+          - "modis 2004 ALL"
+          - "modis 2005 ALL"
+          - "modis 2006 ALL"
+          - "modis 2007 ALL"
+          - "modis 2008 ALL"
+          - "modis 2009 ALL"
+          - "modis 2010 ALL"
+          - "modis 2011 ALL"
+          - "modis 2012 ALL"
+          - "modis 2013 ALL"
+          - "modis 2014 ALL"
+          - "modis 2015 ALL"
+          - "modis 2016 ALL"
+          - "modis 2017 ALL"
+          - "modis 2018 ALL"
+          - "modis 2019 ALL"
+          - "modis 2020 ALL"
+          - "modis 2021 ALL"
+          - "modis 2022 ALL"
+          - "modis 2023 ALL"
+          - "modis 2024 ALL"
+          - "modis 2025 ALL"
+          - "viirs-snpp 2012 Indonesia"
+          - "viirs-snpp 2012 REST"
+          - "viirs-snpp 2013 Indonesia"
+          - "viirs-snpp 2013 REST"
+          - "viirs-snpp 2014 Indonesia"
+          - "viirs-snpp 2014 REST"
+          - "viirs-snpp 2015 Indonesia"
+          - "viirs-snpp 2015 REST"
+          - "viirs-snpp 2016 Indonesia"
+          - "viirs-snpp 2016 REST"
+          - "viirs-snpp 2017 Indonesia"
+          - "viirs-snpp 2017 REST"
+          - "viirs-snpp 2018 Indonesia"
+          - "viirs-snpp 2018 REST"
+          - "viirs-snpp 2019 Indonesia"
+          - "viirs-snpp 2019 REST"
+          - "viirs-snpp 2020 Indonesia"
+          - "viirs-snpp 2020 REST"
+          - "viirs-snpp 2021 Indonesia"
+          - "viirs-snpp 2021 REST"
+          - "viirs-snpp 2022 Indonesia"
+          - "viirs-snpp 2022 REST"
+          - "viirs-snpp 2023 Indonesia"
+          - "viirs-snpp 2023 REST"
+          - "viirs-snpp 2024 Indonesia"
+          - "viirs-snpp 2024 REST"
+          - "viirs-snpp 2025 Indonesia"
+          - "viirs-snpp 2025 REST"
+          - "viirs-jpss1 2018 Indonesia"
+          - "viirs-jpss1 2018 REST"
+          - "viirs-jpss1 2019 Indonesia"
+          - "viirs-jpss1 2019 REST"
+          - "viirs-jpss1 2020 Indonesia"
+          - "viirs-jpss1 2020 REST"
+          - "viirs-jpss1 2021 Indonesia"
+          - "viirs-jpss1 2021 REST"
+          - "viirs-jpss1 2022 Indonesia"
+          - "viirs-jpss1 2022 REST"
+          - "viirs-jpss1 2023 Indonesia"
+          - "viirs-jpss1 2023 REST"
+          - "viirs-jpss1 2024 Indonesia"
+          - "viirs-jpss1 2024 REST"
+          - "viirs-jpss1 2025 Indonesia"
+          - "viirs-jpss1 2025 REST"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q polars shapely requests
+      - run: python pipeline/fetch_archive.py ${{ matrix.chunk }} out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archive-${{ strategy.job-index }}
+          path: out
+          retention-days: 30
