@@ -1,0 +1,13 @@
+BARA - Burning Activity Record Almanac
+Copyright (c) 2026 Harith Nabil bin Farouk (team Synkrix)
+
+The BARA source code and documentation in this repository are licensed under
+the MIT License (see LICENSE).
+
+Third-party material keeps its own terms:
+- Fire data: NASA FIRMS (MODIS Collection 6.1 and VIIRS 375 m active fire products).
+  NASA data are open; cite NASA FIRMS when reusing the derived files in docs/data.
+- Base image: NASA Blue Marble, served by NASA GIBS.
+- Boundaries: Natural Earth (public domain).
+- docs/vendor/leaflet: Leaflet, BSD 2-Clause License.
+- docs/vendor/leaflet-draw: Leaflet.draw, MIT License.
